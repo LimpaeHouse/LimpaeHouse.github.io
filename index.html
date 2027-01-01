@@ -4,26 +4,27 @@
 <style>
 :root{--azul:#0a2a7a;--azul2:#123a9e;--ciano:#17bfe3;--fundo:#eef4fc;--texto:#12233f;--borda:#d7e4f5}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--fundo);color:var(--texto);padding-bottom:86px}
-header{position:relative;overflow:hidden;background:linear-gradient(150deg,#071d57,var(--azul) 55%,#0d4ea8);color:#fff;padding:26px 16px 22px;text-align:center;border-bottom:4px solid var(--ciano)}
-header .arte{position:absolute;inset:auto 0 0 0;height:118px;pointer-events:none;opacity:.5}
+header{position:relative;z-index:2;overflow:hidden;background:linear-gradient(150deg,#071d57,var(--azul) 55%,#0d4ea8);color:#fff;padding:26px 16px 22px;text-align:center;border-bottom:4px solid var(--ciano)}
+header .arte{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 header .conteudo{position:relative;z-index:1}
 /* bolhas subindo no fundo (discretas, atrás do conteúdo) */
-#bolhas{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-#bolhas span{position:absolute;bottom:-60px;border-radius:50%;border:2px solid rgba(23,191,227,.45);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(23,191,227,.12) 60%);animation:subir linear infinite}
+#bolhas{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+#bolhas span{position:absolute;bottom:-90px;border-radius:50%;border:3px solid rgba(8,120,205,.55);background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.95) 0 12%,rgba(140,225,250,.35) 34%,rgba(23,160,227,.20) 72%,rgba(10,90,190,.28));box-shadow:inset -6px -8px 14px rgba(10,110,200,.22),0 2px 8px rgba(10,110,200,.14);animation:subir linear infinite;will-change:transform}
+#bolhas span::after{content:"";position:absolute;left:16%;top:12%;width:26%;height:18%;border-radius:50%;background:rgba(255,255,255,.95);transform:rotate(-24deg)}
 @keyframes subir{to{transform:translateY(-115vh)}}
 @media (prefers-reduced-motion:reduce){#bolhas{display:none}}
-.wrap,footer{position:relative;z-index:1}
-header img{width:132px;height:132px;object-fit:cover;border-radius:50%;border:3px solid var(--ciano);box-shadow:0 0 0 4px rgba(255,255,255,.25),0 8px 24px rgba(0,0,0,.35)}
-header h1{margin:10px 0 0;font-size:30px}header p{margin:6px 0 0;opacity:.94;font-size:14px}
+.wrap,footer{position:relative;z-index:2}
+.logo-bola{width:172px;height:172px;display:block;margin:0 auto;filter:drop-shadow(0 10px 22px rgba(0,0,0,.38))}
+header h1{margin:10px 0 0;font-size:30px}header p{max-width:292px;margin:6px auto 0;opacity:.97;font-size:14px;text-shadow:0 1px 6px rgba(4,20,60,.85),0 0 2px rgba(4,20,60,.9)}header h1{text-shadow:0 2px 10px rgba(4,20,60,.8)}
 .wrap{max-width:860px;margin:0 auto;padding:14px}
-#busca{width:100%;padding:13px 14px;font-size:16px;border:1px solid var(--borda);border-radius:12px;outline:none;background:#fff}
+#busca{width:100%;padding:13px 14px;font-size:16px;border:1px solid var(--borda);border-radius:12px;outline:none;background:rgba(255,255,255,.88)}
 #busca:focus{border-color:var(--ciano);box-shadow:0 0 0 3px rgba(23,191,227,.25)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px;scrollbar-width:none}
-.chips button{flex:0 0 auto;border:1px solid var(--azul);background:#fff;color:var(--azul);padding:9px 14px;border-radius:999px;font-size:14px;cursor:pointer;min-height:40px}
+.chips button{flex:0 0 auto;border:1px solid var(--azul);background:rgba(255,255,255,.88);color:var(--azul);padding:9px 14px;border-radius:999px;font-size:14px;cursor:pointer;min-height:40px}
 .chips button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
 h2{font-size:19px;color:var(--azul);margin:22px 4px 8px}
-.item{display:flex;align-items:center;gap:12px;background:#fff;padding:9px 12px;border-bottom:1px solid #e3edf9}
-.item.sel{background:#eaf6fd;box-shadow:inset 4px 0 0 var(--ciano)}
+.item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.80);padding:9px 12px;border-bottom:1px solid rgba(180,210,240,.75)}
+.item.sel{background:rgba(214,242,253,.88);box-shadow:inset 4px 0 0 var(--ciano)}
 .item img{width:68px;height:68px;object-fit:contain;flex:0 0 68px;background:#fff;border-radius:8px}
 .item .info{flex:1;min-width:0}
 .item .nome{display:block}
@@ -56,20 +57,94 @@ footer{text-align:center;color:#5b6b82;padding:24px 12px 34px;font-size:13px}
 </style></head><body>
 <div id="bolhas" aria-hidden="true"></div>
 <header>
-<svg class="arte" viewBox="0 0 860 118" preserveAspectRatio="xMidYMax slice" aria-hidden="true" fill="none" stroke="#bfe9f7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
- <!-- spray -->
- <g transform="translate(46,26)"><path d="M14 30h34l-4 62H18z" fill="rgba(23,191,227,.25)"/><path d="M24 30v-9h14v9M38 21l22-8M60 13l10-3M38 26l18 2"/><circle cx="78" cy="6" r="2.5" fill="#bfe9f7"/><circle cx="88" cy="14" r="2" fill="#bfe9f7"/><circle cx="72" cy="18" r="1.8" fill="#bfe9f7"/></g>
- <!-- frasco -->
- <g transform="translate(150,34)"><path d="M16 22h24v14l8 12v44H8V48l8-12z" fill="rgba(255,255,255,.16)"/><path d="M20 22v-8h16v8M14 66h28"/></g>
- <!-- balde com espuma -->
- <g transform="translate(660,38)"><path d="M6 26h76l-8 66H14z" fill="rgba(23,191,227,.22)"/><path d="M10 26a34 20 0 0 1 68 0"/><circle cx="26" cy="16" r="9" fill="rgba(255,255,255,.35)"/><circle cx="46" cy="10" r="12" fill="rgba(255,255,255,.35)"/><circle cx="64" cy="17" r="8" fill="rgba(255,255,255,.35)"/></g>
- <!-- esponja -->
- <g transform="translate(770,62)"><rect x="0" y="10" width="62" height="30" rx="7" fill="rgba(255,255,255,.18)"/><path d="M0 24h62"/><circle cx="16" cy="4" r="4"/><circle cx="34" cy="0" r="5"/><circle cx="50" cy="5" r="3.5"/></g>
- <!-- brilhos -->
- <g stroke="#8fdcf5"><path d="M300 34l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path d="M560 26l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z"/><path d="M430 78l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
- <g fill="rgba(191,233,247,.8)" stroke="none"><circle cx="250" cy="88" r="5"/><circle cx="272" cy="70" r="3.5"/><circle cx="610" cy="84" r="4.5"/><circle cx="632" cy="64" r="3"/><circle cx="360" cy="96" r="3"/><circle cx="500" cy="92" r="4"/></g>
+<svg class="arte" viewBox="0 0 900 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="gCiano" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe7fb"/><stop offset="1" stop-color="#0d9fd8"/></linearGradient>
+<linearGradient id="gAzulClaro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d8fe8"/><stop offset="1" stop-color="#123f9e"/></linearGradient>
+<linearGradient id="gBranco" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfeafb"/></linearGradient>
+<radialGradient id="gBolha" cx=".32" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#aee9fb" stop-opacity=".45"/><stop offset="1" stop-color="#17bfe3" stop-opacity=".18"/></radialGradient>
+</defs>
+<!-- ondas de espuma na base, largura toda -->
+<path d="M0 356 Q75 330 150 352 T300 350 T450 354 T600 348 T750 352 T900 350 V400 H0Z" fill="rgba(140,225,250,.20)"/>
+<path d="M0 374 Q90 352 180 370 T360 368 T540 372 T720 366 T900 370 V400 H0Z" fill="rgba(255,255,255,.16)"/>
+<g fill="url(#gBolha)" stroke="rgba(190,240,255,.75)" stroke-width="2">
+<circle cx="70" cy="338" r="17"/><circle cx="118" cy="352" r="11"/><circle cx="205" cy="342" r="14"/><circle cx="300" cy="356" r="10"/><circle cx="395" cy="346" r="13"/><circle cx="505" cy="354" r="10"/><circle cx="600" cy="344" r="15"/><circle cx="700" cy="354" r="11"/><circle cx="795" cy="342" r="16"/><circle cx="855" cy="356" r="10"/>
+<circle cx="150" cy="70" r="12"/><circle cx="185" cy="105" r="8"/><circle cx="735" cy="64" r="13"/><circle cx="702" cy="102" r="8"/><circle cx="330" cy="52" r="9"/><circle cx="572" cy="46" r="10"/><circle cx="255" cy="150" r="7"/><circle cx="650" cy="146" r="7"/>
+</g>
+<!-- SPRAY grande à esquerda -->
+<g transform="translate(38,96)">
+<path d="M58 62 L118 40 L126 56 L76 78Z" fill="url(#gBranco)"/>
+<rect x="112" y="34" width="30" height="17" rx="5" fill="#0a2a7a"/>
+<path d="M70 66 Q104 58 108 84 L102 108 L64 108 L60 84 Q60 70 70 66Z" fill="url(#gAzulClaro)"/>
+<path d="M48 108 Q48 96 62 96 L104 96 Q118 96 118 112 L124 238 Q124 256 106 256 L58 256 Q40 256 41 238Z" fill="url(#gCiano)"/>
+<path d="M52 150 Q82 136 114 150 L116 216 Q82 230 50 216Z" fill="#fff" opacity=".92"/>
+<path d="M83 158 q14 18 14 27 a14 14 0 1 1 -28 0 q0-9 14-27z" fill="#0d9fd8"/>
+<circle cx="152" cy="30" r="4" fill="#bfefff"/><circle cx="170" cy="44" r="3.2" fill="#bfefff"/><circle cx="146" cy="52" r="2.6" fill="#bfefff"/><circle cx="182" cy="28" r="2.4" fill="#bfefff"/><circle cx="164" cy="64" r="2.2" fill="#bfefff"/>
+<path d="M58 122 q-6 60 0 118" stroke="rgba(255,255,255,.65)" stroke-width="7" fill="none" stroke-linecap="round"/>
+</g>
+<!-- FRASCO de detergente centro-esquerda (visível no celular) -->
+<g transform="translate(214,222) scale(.82)">
+<rect x="26" y="0" width="34" height="22" rx="6" fill="#0a2a7a"/>
+<path d="M30 22 h26 l6 20 q26 10 26 38 v92 q0 18-18 18 h-54 q-18 0-18-18 v-92 q0-28 26-38z" fill="url(#gBranco)"/>
+<path d="M8 96 q35-14 70 0 v58 q-35 14-70 0z" fill="url(#gCiano)"/>
+<path d="M43 104 q12 15 12 23 a12 12 0 1 1-24 0 q0-8 12-23z" fill="#fff"/>
+<circle cx="24" cy="140" r="4" fill="#fff" opacity=".8"/><circle cx="63" cy="146" r="3" fill="#fff" opacity=".8"/>
+</g>
+<!-- BALDE com espuma centro-direita (visível no celular) -->
+<g transform="translate(572,238) scale(.86)">
+<path d="M14 44 a52 40 0 0 1 104 0" fill="none" stroke="#bfe9f7" stroke-width="7" stroke-linecap="round"/>
+<path d="M4 52 h124 l-12 104 q-2 16-18 16 h-64 q-16 0-18-16z" fill="url(#gAzulClaro)"/>
+<path d="M10 92 h112 l-3 26 h-106z" fill="rgba(255,255,255,.20)"/>
+<g fill="#fff"><circle cx="26" cy="48" r="17"/><circle cx="56" cy="36" r="22"/><circle cx="88" cy="42" r="19"/><circle cx="110" cy="52" r="13"/><circle cx="42" cy="56" r="14"/><circle cx="74" cy="54" r="15"/></g>
+<g fill="url(#gBolha)" stroke="rgba(190,240,255,.8)" stroke-width="2"><circle cx="48" cy="30" r="8"/><circle cx="96" cy="24" r="6"/><circle cx="70" cy="14" r="5"/></g>
+<path d="M66 104 q13 16 13 25 a13 13 0 1 1-26 0 q0-9 13-25z" fill="#7fe7fb"/>
+</g>
+<!-- ESPONJA + frasco à direita -->
+<g transform="translate(724,120)">
+<rect x="34" y="0" width="30" height="20" rx="6" fill="#0a2a7a"/>
+<path d="M38 20 h22 l8 18 q20 8 20 32 v74 q0 16-16 16 h-46 q-16 0-16-16 v-74 q0-24 20-32z" fill="url(#gCiano)"/>
+<path d="M18 84 q31-12 62 0 v46 q-31 12-62 0z" fill="#fff" opacity=".92"/>
+<path d="M49 92 q11 14 11 21 a11 11 0 1 1-22 0 q0-7 11-21z" fill="#0d9fd8"/>
+</g>
+<g transform="translate(742,292) rotate(-6)">
+<rect x="0" y="14" width="104" height="46" rx="12" fill="#ffd94d"/>
+<rect x="0" y="14" width="104" height="17" rx="8" fill="#2fbf71"/>
+<g fill="rgba(160,110,0,.35)"><circle cx="20" cy="44" r="4"/><circle cx="44" cy="50" r="3.4"/><circle cx="68" cy="43" r="4"/><circle cx="88" cy="50" r="3"/></g>
+<g fill="#fff"><circle cx="24" cy="10" r="10"/><circle cx="52" cy="4" r="13"/><circle cx="80" cy="10" r="9"/></g>
+</g>
+<!-- brilhos -->
+<g fill="#c9f4ff">
+<path d="M205 140 l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/>
+<path d="M688 150 l3.4 10 10 3.4-10 3.4-3.4 10-3.4-10-10-3.4 10-3.4z"/>
+<path d="M340 96 l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
+<path d="M560 92 l2.6 8 8 2.6-8 2.6-2.6 8-2.6-8-8-2.6 8-2.6z"/>
+<path d="M120 300 l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
+<path d="M470 322 l2.6 8 8 2.6-8 2.6-2.6 8-2.6-8-8-2.6 8-2.6z"/>
+</g>
 </svg>
-<div class="conteudo"><img id="logo" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Limpae House"><h1>Limpae House</h1><p>Produtos de limpeza e matéria-prima</p>
+<div class="conteudo"><svg class="logo-bola" viewBox="0 0 400 400" role="img" aria-label="Limpae House">
+<defs>
+<radialGradient id="lgFundo" cx=".38" cy=".3" r=".95"><stop offset="0" stop-color="#ffffff"/><stop offset=".72" stop-color="#f2f9ff"/><stop offset="1" stop-color="#d9eefc"/></radialGradient>
+<linearGradient id="lgAnel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#123f9e"/><stop offset=".55" stop-color="#071d57"/><stop offset="1" stop-color="#0d4ea8"/></linearGradient>
+<linearGradient id="lgGota" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ff0fc"/><stop offset="1" stop-color="#0bb5dd"/></linearGradient>
+</defs>
+<circle cx="200" cy="200" r="198" fill="url(#lgAnel)"/>
+<circle cx="200" cy="200" r="184" fill="none" stroke="#25d3f2" stroke-width="5"/>
+<circle cx="200" cy="200" r="176" fill="url(#lgFundo)"/>
+<ellipse cx="150" cy="82" rx="105" ry="42" fill="#fff" opacity=".55" transform="rotate(-18 150 82)"/>
+<!-- casinha-gota -->
+<path d="M200 66 L262 128 Q270 137 262 147 Q254 156 244 147 L200 104 L156 147 Q146 156 138 147 Q130 137 138 128Z" fill="#0a2a7a"/>
+<path d="M200 104 L244 147 Q246 176 224 190 Q200 204 176 190 Q154 176 156 147Z" fill="url(#lgGota)"/>
+<path d="M226 158 l3.4 10 10 3.4-10 3.4-3.4 10-3.4-10-10-3.4 10-3.4z" fill="#fff"/>
+<circle cx="272" cy="92" r="13" fill="url(#lgGota)" stroke="#0d9fd8" stroke-width="2"/>
+<circle cx="290" cy="116" r="9" fill="url(#lgGota)" stroke="#0d9fd8" stroke-width="2"/>
+<circle cx="268" cy="87" r="4" fill="#fff"/><circle cx="287" cy="112" r="3" fill="#fff"/>
+<!-- nome -->
+<text x="200" y="272" text-anchor="middle" font-family="'Arial Rounded MT Bold','Helvetica Rounded','Segoe UI',system-ui,sans-serif" font-size="76" font-weight="900" letter-spacing="-3" fill="#0a2a7a">limpaê</text>
+<circle cx="106" cy="204" r="9" fill="url(#lgGota)" stroke="#0d9fd8" stroke-width="2"/>
+<circle cx="103" cy="201" r="3" fill="#fff"/>
+<text x="252" y="308" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="31" font-weight="800" letter-spacing="7" fill="#0a2a7a">HOUSE</text>
+</svg><h1>Limpae House</h1><p>Produtos de limpeza e matéria-prima</p>
 <p>954 itens · Atualizado em 01/01/2027 · Instagram @limpae.house</p>
 <p>Toque no <b>+</b> para montar seu pedido e envie pelo WhatsApp.</p></div></header>
 <div class="wrap">
@@ -109,7 +184,6 @@ const brl=v=>'R$ '+v.toFixed(2).replace('.',',');
 // FOTOS vem embutido num script anterior como const global (não vira window.FOTOS)
 const FOTOS_MAP=(typeof FOTOS!=='undefined'&&FOTOS)||window.FOTOS||{};
 const fotoSrc=f=>FOTOS_MAP[f]||('fotos/'+f);
-document.getElementById('logo').src=FOTOS_MAP['logo-limpae-house.jpg']||'fotos/logo-limpae-house.jpg';
 const chips=document.getElementById('chips'), lista=document.getElementById('lista'), busca=document.getElementById('busca');
 function totais(){let n=0,t=0;for(const k in carrinho){n+=carrinho[k];t+=carrinho[k]*DATA[k].v;}return{n,t};}
 function salvar(){try{localStorage.setItem('limpae-pedido',JSON.stringify(carrinho));}catch(e){}}
@@ -200,9 +274,9 @@ document.getElementById('enviar').onclick=()=>{
 busca.addEventListener('input',()=>{limite=LOTE;render();});
 // bolhas do fundo: poucas, lentas e leves
 (function(){const cx=document.getElementById('bolhas');if(!cx)return;
- for(let i=0;i<16;i++){const b=document.createElement('span');const t=10+Math.random()*34;
+ for(let i=0;i<30;i++){const b=document.createElement('span');const t=16+Math.random()*58;
   b.style.width=b.style.height=t+'px';b.style.left=(Math.random()*96)+'vw';
   b.style.animationDuration=(13+Math.random()*16)+'s';b.style.animationDelay=(-Math.random()*24)+'s';
-  b.style.opacity=(0.35+Math.random()*0.45).toFixed(2);cx.appendChild(b);}})();
+  b.style.opacity=(0.75+Math.random()*0.25).toFixed(2);cx.appendChild(b);}})();
 renderChips();render();atualizarBarra();
 </script></body></html>
