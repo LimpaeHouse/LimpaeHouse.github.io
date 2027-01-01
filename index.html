@@ -19,7 +19,7 @@ header h1{margin:10px 0 0;font-size:30px}header p{max-width:292px;margin:6px aut
 .wrap{max-width:860px;margin:0 auto;padding:14px}
 #busca{width:100%;padding:13px 14px;font-size:16px;border:1px solid var(--borda);border-radius:12px;outline:none;background:rgba(255,255,255,.88)}
 #busca:focus{border-color:var(--ciano);box-shadow:0 0 0 3px rgba(23,191,227,.25)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px;scrollbar-width:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px;scrollbar-width:thin;cursor:grab}.chips:active{cursor:grabbing}@media(min-width:700px){.chips{flex-wrap:wrap;overflow-x:visible;cursor:default}}
 .chips button{flex:0 0 auto;border:1px solid var(--azul);background:rgba(255,255,255,.88);color:var(--azul);padding:9px 14px;border-radius:999px;font-size:14px;cursor:pointer;min-height:40px}
 .chips button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
 h2{font-size:19px;color:var(--azul);margin:22px 4px 8px}
@@ -145,7 +145,7 @@ footer{text-align:center;color:#5b6b82;padding:24px 12px 34px;font-size:13px}
 <circle cx="103" cy="201" r="3" fill="#fff"/>
 <text x="252" y="308" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="31" font-weight="800" letter-spacing="7" fill="#0a2a7a">HOUSE</text>
 </svg><h1>Limpae House</h1><p>Produtos de limpeza e matéria-prima</p>
-<p>954 itens · Atualizado em 01/01/2027 · Instagram @limpae.house</p>
+<p>954 itens · Atualizado em 31/12/2026 · Instagram @limpae.house</p>
 <p>Toque no <b>+</b> para montar seu pedido e envie pelo WhatsApp.</p></div></header>
 <div class="wrap">
 <input id="busca" type="search" placeholder="Buscar produto..." aria-label="Buscar produto">
@@ -184,7 +184,13 @@ const brl=v=>'R$ '+v.toFixed(2).replace('.',',');
 // FOTOS vem embutido num script anterior como const global (não vira window.FOTOS)
 const FOTOS_MAP=(typeof FOTOS!=='undefined'&&FOTOS)||window.FOTOS||{};
 const fotoSrc=f=>FOTOS_MAP[f]||('fotos/'+f);
-const chips=document.getElementById('chips'), lista=document.getElementById('lista'), busca=document.getElementById('busca');
+const chips=document.getElementById('chips');
+let arrastando=false,inicioX=0,inicioScroll=0,mexeu=false;
+chips.addEventListener('pointerdown',e=>{arrastando=true;mexeu=false;inicioX=e.clientX;inicioScroll=chips.scrollLeft;});
+window.addEventListener('pointermove',e=>{if(!arrastando)return;const dx=e.clientX-inicioX;if(Math.abs(dx)>4)mexeu=true;chips.scrollLeft=inicioScroll-dx;});
+window.addEventListener('pointerup',()=>{arrastando=false;});
+chips.addEventListener('click',e=>{if(mexeu){e.preventDefault();e.stopPropagation();mexeu=false;}},true);
+chips.addEventListener('wheel',e=>{if(chips.scrollWidth>chips.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){chips.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});, lista=document.getElementById('lista'), busca=document.getElementById('busca');
 function totais(){let n=0,t=0;for(const k in carrinho){n+=carrinho[k];t+=carrinho[k]*DATA[k].v;}return{n,t};}
 function salvar(){try{localStorage.setItem('limpae-pedido',JSON.stringify(carrinho));}catch(e){}}
 function mudar(i,delta){
