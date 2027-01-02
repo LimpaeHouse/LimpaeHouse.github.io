@@ -176,8 +176,13 @@ DATA.forEach((d,i)=>{d.i=i;d.v=parseFloat(String(d.p).replace(/[^\d,]/g,'').repl
 let cat='Todas';
 const LOTE=60; let limite=LOTE;
 let carrinho={};
-try{carrinho=JSON.parse(localStorage.getItem('limpae-pedido')||'{}')||{};}catch(e){carrinho={};}
-Object.keys(carrinho).forEach(k=>{const q=Math.floor(Number(carrinho[k]));if(!DATA[k]||!(q>0))delete carrinho[k];else carrinho[k]=Math.min(q,999);});
+function lerCarrinho(){
+ let c={};
+ try{c=JSON.parse(localStorage.getItem('limpae-pedido')||'{}')||{};}catch(e){c={};}
+ Object.keys(c).forEach(k=>{const q=Math.floor(Number(c[k]));if(!DATA[k]||!(q>0))delete c[k];else c[k]=Math.min(q,999);});
+ return c;
+}
+carrinho=lerCarrinho();
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const brl=v=>'R$ '+v.toFixed(2).replace('.',',');
@@ -283,11 +288,20 @@ document.getElementById('limpar').onclick=()=>{zerarCarrinho();};
 document.getElementById('enviar').onclick=()=>{
  if(!totais().n){alert('Seu pedido está vazio. Toque no + nos produtos primeiro.');return;}
  if(!/^\d{12,13}$/.test(WHATSAPP_NUMERO)){alert('O WhatsApp da loja ainda está sendo configurado. Tente novamente em breve.');return;}
- // monta a mensagem e abre o WhatsApp ANTES de zerar; sem envio, o carrinho fica salvo
+ // monta a mensagem completa primeiro; o clique em enviar É o envio:
+ // zera o carrinho e o localStorage ANTES de abrir o WhatsApp, sem depender
+ // do retorno do window.open (no webview do Instagram ele pode vir null
+ // mesmo redirecionando para o WhatsApp, e o pedido ficava no carrinho)
  const url='https://wa.me/'+WHATSAPP_NUMERO+'?text='+encodeURIComponent(mensagemPedido());
- const janela=window.open(url,'_blank');
- if(janela){try{janela.opener=null;}catch(e){}zerarCarrinho();}
- else alert('Não consegui abrir o WhatsApp. Permita pop-ups para este site e tente de novo; seu pedido continua salvo no carrinho.');
+ zerarCarrinho();
+ if(/Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent)){
+  // webview: navega na mesma aba, que é o caminho que chega ao WhatsApp
+  window.location.href=url;
+ }else{
+  const janela=window.open(url,'_blank');
+  if(janela){try{janela.opener=null;}catch(e){}}
+  else window.location.href=url;
+ }
 };
 busca.addEventListener('input',()=>{limite=LOTE;render();});
 // bolhas do fundo: poucas, lentas e leves
@@ -296,5 +310,13 @@ busca.addEventListener('input',()=>{limite=LOTE;render();});
   b.style.width=b.style.height=t+'px';b.style.left=(Math.random()*96)+'vw';
   b.style.animationDuration=(13+Math.random()*16)+'s';b.style.animationDelay=(-Math.random()*24)+'s';
   b.style.opacity=(0.75+Math.random()*0.25).toFixed(2);cx.appendChild(b);}})();
+// ao voltar para a página (inclusive do bfcache, com a página restaurada da
+// memória), relê o localStorage e re-renderiza: carrinho enviado/zerado some,
+// carrinho não enviado continua salvo
+window.addEventListener('pageshow',()=>{
+ carrinho=lerCarrinho();
+ atualizarBarra();render();renderPedido();
+ if(!totais().n)document.getElementById('overlay').style.display='none';
+});
 renderChips();render();atualizarBarra();
 </script></body></html>
