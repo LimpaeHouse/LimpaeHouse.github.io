@@ -177,7 +177,7 @@ let cat='Todas';
 const LOTE=60; let limite=LOTE;
 let carrinho={};
 try{carrinho=JSON.parse(localStorage.getItem('limpae-pedido')||'{}')||{};}catch(e){carrinho={};}
-Object.keys(carrinho).forEach(k=>{if(!DATA[k]||!(carrinho[k]>0))delete carrinho[k];});
+Object.keys(carrinho).forEach(k=>{const q=Math.floor(Number(carrinho[k]));if(!DATA[k]||!(q>0))delete carrinho[k];else carrinho[k]=Math.min(q,999);});
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const brl=v=>'R$ '+v.toFixed(2).replace('.',',');
@@ -193,7 +193,14 @@ chips.addEventListener('click',e=>{if(mexeu){e.preventDefault();e.stopPropagatio
 chips.addEventListener('wheel',e=>{if(chips.scrollWidth>chips.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){chips.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
 const lista=document.getElementById('lista'), busca=document.getElementById('busca');
 function totais(){let n=0,t=0;for(const k in carrinho){n+=carrinho[k];t+=carrinho[k]*DATA[k].v;}return{n,t};}
-function salvar(){try{localStorage.setItem('limpae-pedido',JSON.stringify(carrinho));}catch(e){}}
+function salvar(){try{
+ if(Object.keys(carrinho).length)localStorage.setItem('limpae-pedido',JSON.stringify(carrinho));
+ else localStorage.removeItem('limpae-pedido');
+}catch(e){}}
+function zerarCarrinho(){
+ carrinho={};salvar();atualizarBarra();render();renderPedido();
+ document.getElementById('overlay').style.display='none';
+}
 function mudar(i,delta){
  const q=(carrinho[i]||0)+delta;
  if(q<=0)delete carrinho[i];else carrinho[i]=Math.min(q,999);
@@ -272,11 +279,15 @@ function mensagemPedido(){
 document.getElementById('verPedido').onclick=()=>{renderPedido();document.getElementById('overlay').style.display='block';};
 document.getElementById('fechar').onclick=()=>{document.getElementById('overlay').style.display='none';};
 document.getElementById('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')e.target.style.display='none';});
-document.getElementById('limpar').onclick=()=>{carrinho={};salvar();atualizarBarra();render();renderPedido();};
+document.getElementById('limpar').onclick=()=>{zerarCarrinho();};
 document.getElementById('enviar').onclick=()=>{
  if(!totais().n){alert('Seu pedido está vazio. Toque no + nos produtos primeiro.');return;}
  if(!/^\d{12,13}$/.test(WHATSAPP_NUMERO)){alert('O WhatsApp da loja ainda está sendo configurado. Tente novamente em breve.');return;}
- window.open('https://wa.me/'+WHATSAPP_NUMERO+'?text='+encodeURIComponent(mensagemPedido()),'_blank');
+ // monta a mensagem e abre o WhatsApp ANTES de zerar; sem envio, o carrinho fica salvo
+ const url='https://wa.me/'+WHATSAPP_NUMERO+'?text='+encodeURIComponent(mensagemPedido());
+ const janela=window.open(url,'_blank');
+ if(janela){try{janela.opener=null;}catch(e){}zerarCarrinho();}
+ else alert('Não consegui abrir o WhatsApp. Permita pop-ups para este site e tente de novo; seu pedido continua salvo no carrinho.');
 };
 busca.addEventListener('input',()=>{limite=LOTE;render();});
 // bolhas do fundo: poucas, lentas e leves
